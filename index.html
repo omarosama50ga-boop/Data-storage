@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>إدارة المنتجات - مطبعة الإسراء</title>
+<style>
+  /* نفس التنسيقات السابقة */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #000000 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1e3a8a 100%);
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+    border-radius: 15px;
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: white;
+  }
+  .add-section {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .add-section h2 {
+    color: #3b82f6;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .input-group {
+    margin-bottom: 15px;
+  }
+  .input-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #93c5fd;
+    font-weight: bold;
+  }
+  .input-field, select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #3b82f6;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1rem;
+  }
+  .btn {
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s ease;
+  }
+  .btn:hover {
+    background: linear-gradient(45deg, #4ecdc4, #ff6b6b);
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+  }
+  .product-card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    position: relative;
+  }
+  .product-card h3 {
+    color: #3b82f6;
+    margin-bottom: 10px;
+    font-size: 1.2rem;
+  }
+  .product-info {
+    margin-bottom: 15px;
+  }
+  .product-info p {
+    margin-bottom: 5px;
+    color: #93c5fd;
+  }
+  .quantity-badge {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ff6b6b;
+    text-align: center;
+    margin: 10px 0;
+    padding: 10px;
+    background: rgba(255, 107, 107, 0.2);
+    border-radius: 8px;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .update-btn {
+    background: linear-gradient(45deg, #3b82f6, #1e40af);
+    flex: 1;
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+  .delete-btn {
+    background: linear-gradient(45deg, #ef4444, #dc2626);
+    flex: 1;
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+  .update-section {
+    background: rgba(59, 130, 246, 0.2);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    display: none;
+  }
+  .message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+  }
+  .success {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+  }
+  .error {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>إدارة المنتجات - مطبعة الإسراء</h1>
+  </div>
+
+  <div class="add-section">
+    <h2>إضافة منتج جديد</h2>
+    <div class="input-group">
+      <label for="productCode">رقم المنتج</label>
+      <input type="text" id="productCode" class="input-field" placeholder="أدخل رقم المنتج">
+    </div>
+    <div class="input-group">
+      <label for="productName">اسم المنتج</label>
+      <input type="text" id="productName" class="input-field" placeholder="أدخل اسم المنتج">
+    </div>
+    <div class="input-group">
+      <label for="productPrice">سعر المنتج (جنيه)</label>
+      <input type="number" id="productPrice" class="input-field" placeholder="أدخل السعر" step="0.01" min="0">
+    </div>
+    <div class="input-group">
+      <label for="productQuantity">الكمية</label>
+      <input type="number" id="productQuantity" class="input-field" placeholder="أدخل الكمية" min="0">
+    </div>
+    <button class="btn" onclick="addProduct()">إضافة منتج</button>
+    <div id="message" class="message"></div>
+  </div>
+
+  <div class="products-grid" id="productsContainer">
+    <!-- المنتجات ستظهر هنا -->
+  </div>
+</div>
+
+<script>
+  let products = JSON.parse(localStorage.getItem('products')) || {};
+
+  function displayProducts() {
+    const container = document.getElementById('productsContainer');
+    container.innerHTML = '';
+    Object.entries(products).forEach(([code, product]) => {
+      container.innerHTML += `
+        <div class="product-card" data-code="${code}">
+          <h3>${product.name}</h3>
+          <div class="product-info">
+            <p><strong>رقم المنتج:</strong> ${code}</p>
+            <p><strong>السعر:</strong> ${product.price.toFixed(2)} جنيه</p>
+          </div>
+          <div class="quantity-badge">الكمية: ${product.quantity}</div>
+          <div class="action-buttons">
+            <button class="btn update-btn" onclick="showUpdateForm('${code}')">Update</button>
+            <button class="btn delete-btn" onclick="deleteProduct('${code}')">Delete</button>
+          </div>
+          <div class="update-section" id="update-${code}">
+            <div class="input-group">
+              <label>تعديل السعر (اتركه فارغاً إذا لا تريد تغييره)</label>
+              <input type="number" id="newPrice-${code}" class="input-field" placeholder="أدخل السعر الجديد" step="0.01" min="0">
+            </div>
+            <div class="input-group">
+              <label>تعديل الكمية</label>
+              <input type="number" id="newQuantity-${code}" class="input-field" placeholder="أدخل الكمية الجديدة" min="0">
+            </div>
+            <div class="input-group">
+              <label>طريقة تعديل الكمية</label>
+              <select id="quantityUpdateMethod-${code}" class="input-field">
+                <option value="replace">استبدال الكمية</option>
+                <option value="add">إضافة إلى الكمية الحالية</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>سحب كمية (تقليل الكمية)</label>
+              <input type="number" id="quantityToSubtract-${code}" class="input-field" placeholder="أدخل كمية السحب" min="0">
+            </div>
+            <button class="btn update-btn" onclick="updateProduct('${code}')">تحديث المنتج</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function addProduct() {
+    const code = document.getElementById('productCode').value.trim();
+    const name = document.getElementById('productName').value.trim();
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const quantity = parseInt(document.getElementById('productQuantity').value);
+
+    const messageEl = document.getElementById('message');
+    messageEl.className = 'message';
+    messageEl.textContent = '';
+
+    if (!code || !name || isNaN(price) || isNaN(quantity) || price < 0 || quantity < 0) {
+      messageEl.textContent = 'برجاء إدخال جميع البيانات بشكل صحيح';
+      messageEl.classList.add('error');
+      return;
+    }
+
+    products[code] = { name, price, quantity };
+    localStorage.setItem('products', JSON.stringify(products));
+
+    messageEl.textContent = 'تم إضافة المنتج بنجاح';
+    messageEl.classList.add('success');
+
+    document.getElementById('productCode').value = '';
+    document.getElementById('productName').value = '';
+    document.getElementById('productPrice').value = '';
+    document.getElementById('productQuantity').value = '';
+
+    displayProducts();
+  }
+
+  function showUpdateForm(code) {
+    document.querySelectorAll('.update-section').forEach(section => section.style.display = 'none');
+    const updateSection = document.getElementById(`update-${code}`);
+    updateSection.style.display = 'block';
+  }
+
+  function updateProduct(code) {
+    const newPriceInput = document.getElementById(`newPrice-${code}`).value.trim();
+    const newQuantityInput = document.getElementById(`newQuantity-${code}`).value.trim();
+    const quantityUpdateMethod = document.getElementById(`quantityUpdateMethod-${code}`).value;
+    const quantityToSubtractInput = document.getElementById(`quantityToSubtract-${code}`).value.trim();
+
+    const messageEl = document.getElementById('message');
+    messageEl.className = 'message';
+    messageEl.textContent = '';
+
+    if (!products[code]) {
+      messageEl.textContent = 'المنتج غير موجود';
+      messageEl.classList.add('error');
+      return;
+    }
+
+    let updated = false;
+
+    // تحديث السعر إذا مدخل
+    if (newPriceInput !== '') {
+      const newPrice = parseFloat(newPriceInput);
+      if (isNaN(newPrice) || newPrice < 0) {
+        messageEl.textContent = 'الرجاء إدخال سعر صحيح';
+        messageEl.classList.add('error');
+        return;
+      }
+      products[code].price = newPrice;
+      updated = true;
+    }
+
+    // تحديث الكمية إذا مدخل
+    if (newQuantityInput !== '') {
+      const newQuantity = parseInt(newQuantityInput);
+      if (isNaN(newQuantity) || newQuantity < 0) {
+        messageEl.textContent = 'الرجاء إدخال كمية صحيحة';
+        messageEl.classList.add('error');
+        return;
+      }
+      if (quantityUpdateMethod === 'add') {
+        products[code].quantity += newQuantity;
+      } else {
+        products[code].quantity = newQuantity;
+      }
+      updated = true;
+    }
+
+    // سحب كمية (تقليل الكمية)
+    if (quantityToSubtractInput !== '') {
+      const quantityToSubtract = parseInt(quantityToSubtractInput);
+      if (isNaN(quantityToSubtract) || quantityToSubtract < 0) {
+        messageEl.textContent = 'الرجاء إدخال كمية سحب صحيحة';
+        messageEl.classList.add('error');
+        return;
+      }
+      if (quantityToSubtract > products[code].quantity) {
+        messageEl.textContent = `لا يمكن سحب كمية أكبر من الكمية المتوفرة (${products[code].quantity})`;
+        messageEl.classList.add('error');
+        return;
+      }
+      products[code].quantity -= quantityToSubtract;
+      updated = true;
+    }
+
+    if (!updated) {
+      messageEl.textContent = 'لم يتم تعديل أي قيمة';
+      messageEl.classList.add('error');
+      return;
+    }
+
+    localStorage.setItem('products', JSON.stringify(products));
+    messageEl.textContent = 'تم تحديث المنتج بنجاح';
+    messageEl.classList.add('success');
+
+    const updateSection = document.getElementById(`update-${code}`);
+    updateSection.style.display = 'none';
+    document.getElementById(`newPrice-${code}`).value = '';
+    document.getElementById(`newQuantity-${code}`).value = '';
+    document.getElementById(`quantityUpdateMethod-${code}`).value = 'replace';
+    document.getElementById(`quantityToSubtract-${code}`).value = '';
+
+    displayProducts();
+  }
+
+  function deleteProduct(code) {
+    if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+      delete products[code];
+      localStorage.setItem('products', JSON.stringify(products));
+      displayProducts();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    displayProducts();
+  });
+</script>
+</body>
+</html>
